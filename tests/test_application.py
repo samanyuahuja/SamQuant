@@ -142,6 +142,13 @@ def test_strategy_study_rejects_invalid_integers(key, value):
         run_strategy_study(data, BacktestConfig(), {key: value})
 
 
+@pytest.mark.parametrize("key,value", [("entry_z_score", float("nan")), ("exit_z_score", float("inf"))])
+def test_strategy_study_rejects_nonfinite_scores(key, value):
+    data = generate_demo_market_data(("AAPL",), periods=80)
+    with pytest.raises(ResearchError, match=f"{key} must be a finite number"):
+        run_strategy_study(data, BacktestConfig(), {key: value})
+
+
 def test_strategy_study_rejects_non_boolean_momentum_flag() -> None:
     market_data = generate_demo_market_data(("AAPL",), periods=80)
 

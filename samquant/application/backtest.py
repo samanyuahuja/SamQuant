@@ -454,6 +454,11 @@ def _strategy_study_candidates(
     study_parameters: Mapping[str, int | float | bool],
 ) -> tuple[tuple[str, dict[str, int | float | bool]], ...]:
     values = dict(study_parameters)
+    for key in ("entry_z_score", "exit_z_score"):
+        if key in values and (
+            isinstance(values[key], bool) or not np.isfinite(values[key])
+        ):
+            raise ResearchError(f"{key} must be a finite number.")
     for key in ("short_window", "long_window", "lookback_window", "top_n",
                 "rebalance_frequency"):
         if key in values and (
