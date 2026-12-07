@@ -454,6 +454,12 @@ def _strategy_study_candidates(
     study_parameters: Mapping[str, int | float | bool],
 ) -> tuple[tuple[str, dict[str, int | float | bool]], ...]:
     values = dict(study_parameters)
+    for key in ("short_window", "long_window", "lookback_window", "top_n",
+                "rebalance_frequency"):
+        if key in values and (
+            isinstance(values[key], bool) or not isinstance(values[key], Integral)
+        ):
+            raise ResearchError(f"{key} must be an integer.")
     short_window = int(values.get("short_window", 20))
     long_window = int(values.get("long_window", 60))
     lookback_window = int(values.get("lookback_window", 20))
