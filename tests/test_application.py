@@ -135,6 +135,13 @@ def test_strategy_study_ranks_fixed_trials_on_the_earlier_period() -> None:
     }
 
 
+@pytest.mark.parametrize("key,value", [("short_window", 5.5), ("top_n", True)])
+def test_strategy_study_rejects_invalid_integers(key, value):
+    data = generate_demo_market_data(("AAPL",), periods=80)
+    with pytest.raises(ResearchError, match=f"{key} must be an integer"):
+        run_strategy_study(data, BacktestConfig(), {key: value})
+
+
 def test_strategy_study_rejects_non_boolean_momentum_flag() -> None:
     market_data = generate_demo_market_data(("AAPL",), periods=80)
 
