@@ -155,6 +155,12 @@ def test_strategy_study_rejects_text_score() -> None:
         run_strategy_study(data, BacktestConfig(), {"entry_z_score": "bad"})
 
 
+def test_strategy_study_requires_a_holdout_return() -> None:
+    data = generate_demo_market_data(("AAPL",), periods=80)
+    with pytest.raises(ResearchError, match="at least three aligned bars"):
+        run_strategy_study({"AAPL": data["AAPL"].iloc[:2]}, BacktestConfig(), {})
+
+
 def test_strategy_study_rejects_non_boolean_momentum_flag() -> None:
     market_data = generate_demo_market_data(("AAPL",), periods=80)
 
