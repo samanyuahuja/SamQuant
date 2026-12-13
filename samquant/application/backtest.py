@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 from dataclasses import dataclass, replace
-from numbers import Integral
+from numbers import Integral, Real
 from pathlib import Path
 from typing import Protocol
 
@@ -456,7 +456,9 @@ def _strategy_study_candidates(
     values = dict(study_parameters)
     for key in ("entry_z_score", "exit_z_score"):
         if key in values and (
-            isinstance(values[key], bool) or not np.isfinite(values[key])
+            isinstance(values[key], bool)
+            or not isinstance(values[key], Real)
+            or not np.isfinite(values[key])
         ):
             raise ResearchError(f"{key} must be a finite number.")
     for key in ("short_window", "long_window", "lookback_window", "top_n",
