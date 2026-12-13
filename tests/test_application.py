@@ -149,6 +149,12 @@ def test_strategy_study_rejects_nonfinite_scores(key, value):
         run_strategy_study(data, BacktestConfig(), {key: value})
 
 
+def test_strategy_study_rejects_text_score() -> None:
+    data = generate_demo_market_data(("AAPL",), periods=80)
+    with pytest.raises(ResearchError, match="entry_z_score must be a finite number"):
+        run_strategy_study(data, BacktestConfig(), {"entry_z_score": "bad"})
+
+
 def test_strategy_study_rejects_non_boolean_momentum_flag() -> None:
     market_data = generate_demo_market_data(("AAPL",), periods=80)
 
