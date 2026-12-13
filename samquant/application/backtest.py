@@ -403,6 +403,8 @@ def run_strategy_study(
     """Tune each strategy on early data, then compare the frozen winners later."""
     aligned_data = align_market_data(market_data)
     period_count = len(next(iter(aligned_data.values())))
+    if period_count < 3:
+        raise ResearchError("Strategy studies require at least three aligned bars.")
     split_position = max(2, min(period_count - 1, round(period_count * 0.7)))
     candidates = _strategy_study_candidates(
         symbol_count=len(aligned_data),
