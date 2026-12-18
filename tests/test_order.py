@@ -56,3 +56,13 @@ def test_trade_rejects_overflowed_notional() -> None:
             price=1e308,
             fee=0.0,
         )
+
+
+def test_trade_rejects_overflowed_cash_effect() -> None:
+    with pytest.raises(OrderValidationError, match="Trade cash effect must be finite"):
+        Trade(
+            order=Order("AAPL", OrderSide.BUY, 1),
+            timestamp=pd.Timestamp("2024-01-02"),
+            price=1e308,
+            fee=1e308,
+        )
