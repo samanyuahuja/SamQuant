@@ -283,6 +283,20 @@ def test_monte_carlo_rejects_invalid_asset_returns(
         )
 
 
+def test_monte_carlo_rejects_missing_nullable_returns() -> None:
+    returns = pd.DataFrame({"AAPL": pd.array([0.01, pd.NA], dtype="Float64")})
+
+    with pytest.raises(MonteCarloError, match="finite numeric values"):
+        simulate_portfolio(
+            returns,
+            pd.Series({"AAPL": 1.0}),
+            initial_value=10_000.0,
+            horizon=10,
+            simulations=10,
+            seed=1,
+        )
+
+
 @pytest.mark.parametrize("invalid_return", (-1.0, -1.01))
 def test_monte_carlo_rejects_impossible_asset_losses(
     invalid_return: float,

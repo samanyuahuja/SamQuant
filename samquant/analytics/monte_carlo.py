@@ -57,7 +57,7 @@ def simulate_portfolio(
         raise MonteCarloError("Asset returns must contain finite numeric values.")
     if np.iscomplexobj(asset_returns.to_numpy()):
         raise MonteCarloError("Asset returns must be real-valued.")
-    if not np.isfinite(asset_returns.to_numpy(dtype=float)).all():
+    if not np.isfinite(asset_returns.to_numpy(dtype=float, na_value=np.nan)).all():
         raise MonteCarloError("Asset returns must contain finite numeric values.")
     if (asset_returns <= -1.0).any().any():
         raise MonteCarloError("Asset returns must be greater than -1.")
