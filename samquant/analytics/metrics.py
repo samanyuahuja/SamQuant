@@ -145,10 +145,9 @@ def trade_win_rate(trades: Sequence[Trade]) -> float:
 
         symbol_lots = open_lots.setdefault(trade.order.symbol, deque())
         if trade.order.side is OrderSide.BUY:
-            adjusted_cost = trade.notional + trade.fee
-            if not isfinite(adjusted_cost):
-                raise AnalyticsError("FIFO purchase cost must be finite.")
-            unit_cost = adjusted_cost / trade.order.quantity
+            unit_cost = -trade.cash_effect / trade.order.quantity
+            if not isfinite(unit_cost):
+                raise AnalyticsError("FIFO purchase unit cost must be finite.")
             symbol_lots.append(_OpenLot(trade.order.quantity, unit_cost))
             continue
 
