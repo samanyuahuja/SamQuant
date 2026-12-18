@@ -70,6 +70,8 @@ class Trade:
             raise OrderValidationError("Trade fee must be finite and non-negative.")
         if not isfinite(self.order.quantity * self.price):
             raise OrderValidationError("Trade notional must be finite.")
+        if not isfinite(self.cash_effect):
+            raise OrderValidationError("Trade cash effect must be finite.")
 
     @property
     def notional(self) -> float:
