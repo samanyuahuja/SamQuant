@@ -160,7 +160,7 @@ class Portfolio:
 
     def _execute_sell(self, order: Order, notional: float, fee: float) -> None:
         held_quantity = self._positions.get(order.symbol, 0.0)
-        if order.quantity > held_quantity + _FLOAT_TOLERANCE:
+        if held_quantity == 0.0 or order.quantity > held_quantity + _FLOAT_TOLERANCE:
             raise InsufficientPositionError(
                 f"Cannot sell {order.quantity:g} {order.symbol}; only {held_quantity:g} is held."
             )
