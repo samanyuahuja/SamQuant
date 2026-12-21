@@ -165,12 +165,16 @@ class Portfolio:
                 f"Cannot sell {order.quantity:g} {order.symbol}; only {held_quantity:g} is held."
             )
 
+        remaining_cash = self._cash + (notional - fee)
+        if not isfinite(remaining_cash):
+            raise PortfolioError("Cash balance must be finite after a sale.")
+
         remaining_quantity = held_quantity - order.quantity
         if remaining_quantity <= _FLOAT_TOLERANCE:
             self._positions.pop(order.symbol, None)
         else:
             self._positions[order.symbol] = remaining_quantity
-        self._cash += notional - fee
+        self._cash = remaining_cash
 
     @staticmethod
     def _validate_positive_amount(value: float, label: str) -> None:

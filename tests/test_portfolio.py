@@ -76,6 +76,19 @@ def test_tiny_sell_without_inventory_does_not_create_cash() -> None:
     assert not portfolio.trades
 
 
+def test_sale_cash_overflow_leaves_portfolio_unchanged() -> None:
+    portfolio = Portfolio(initial_cash=1e308)
+    timestamp = pd.Timestamp("2024-01-02")
+    purchase = portfolio.execute(Order("AAPL", OrderSide.BUY, 1), 1.0, timestamp)
+
+    with pytest.raises(PortfolioError, match="Cash balance must be finite"):
+        portfolio.execute(Order("AAPL", OrderSide.SELL, 1), 1e308, timestamp)
+
+    assert portfolio.cash == 1e308
+    assert portfolio.positions == {"AAPL": 1.0}
+    assert portfolio.trades == (purchase,)
+
+
 def test_execute_rejects_non_order_input() -> None:
     portfolio = Portfolio(initial_cash=1_000.0)
 
