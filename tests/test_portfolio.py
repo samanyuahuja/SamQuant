@@ -62,6 +62,20 @@ def test_sell_rejects_quantity_above_current_position() -> None:
         )
 
 
+def test_tiny_sell_without_inventory_does_not_create_cash() -> None:
+    portfolio = Portfolio(initial_cash=10.0)
+
+    with pytest.raises(InsufficientPositionError, match="only 0 is held"):
+        portfolio.execute(
+            Order("AAPL", OrderSide.SELL, 1e-11),
+            1e13,
+            pd.Timestamp("2024-01-02"),
+        )
+
+    assert portfolio.cash == 10.0
+    assert not portfolio.trades
+
+
 def test_execute_rejects_non_order_input() -> None:
     portfolio = Portfolio(initial_cash=1_000.0)
 
