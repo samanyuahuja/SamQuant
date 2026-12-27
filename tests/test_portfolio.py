@@ -51,6 +51,21 @@ def test_fee_calculation_rejects_overflow() -> None:
         portfolio.calculate_fee(1e308)
 
 
+def test_buy_quantity_overflow_leaves_portfolio_unchanged() -> None:
+    portfolio = Portfolio(initial_cash=10.0)
+    timestamp = pd.Timestamp("2024-01-02")
+    order = Order("AAPL", OrderSide.BUY, 1e308)
+    first_trade = portfolio.execute(order, 1e-308, timestamp)
+    cash = portfolio.cash
+
+    with pytest.raises(PortfolioError, match="Position quantity must be finite"):
+        portfolio.execute(order, 1e-308, timestamp)
+
+    assert portfolio.cash == cash
+    assert portfolio.positions == {"AAPL": 1e308}
+    assert portfolio.trades == (first_trade,)
+
+
 def test_sell_rejects_quantity_above_current_position() -> None:
     portfolio = Portfolio(initial_cash=1_000.0)
 
