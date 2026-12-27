@@ -2,9 +2,9 @@
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from math import isfinite
 from numbers import Real
-from typing import Mapping
 
 import pandas as pd
 
@@ -115,6 +115,8 @@ class Portfolio:
 
     def market_value(self, prices: Mapping[str, float]) -> float:
         """Return the current value of all positions at supplied market prices."""
+        if not isinstance(prices, Mapping):
+            raise PortfolioError("Prices must be a mapping of symbols to prices.")
         if any(not isinstance(symbol, str) for symbol in prices):
             raise PortfolioError("Price symbols must be strings.")
         normalized_symbols = [symbol.strip().upper() for symbol in prices]
