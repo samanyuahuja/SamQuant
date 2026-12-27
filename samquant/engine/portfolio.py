@@ -153,10 +153,14 @@ class Portfolio:
                 f"Buy requires {total_cost:.2f}, but only {self._cash:.2f} is available."
             )
 
+        quantity = self._positions.get(order.symbol, 0.0) + order.quantity
+        if not isfinite(quantity):
+            raise PortfolioError("Position quantity must be finite.")
+
         self._cash -= total_cost
         if abs(self._cash) <= _FLOAT_TOLERANCE:
             self._cash = 0.0
-        self._positions[order.symbol] = self._positions.get(order.symbol, 0.0) + order.quantity
+        self._positions[order.symbol] = quantity
 
     def _execute_sell(self, order: Order, notional: float, fee: float) -> None:
         held_quantity = self._positions.get(order.symbol, 0.0)
