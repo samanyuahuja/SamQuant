@@ -155,6 +155,14 @@ def test_valuation_requires_a_valid_price_for_every_position() -> None:
         portfolio.total_value({"AAPL": float("nan")})
 
 
+@pytest.mark.parametrize("prices", [None, ["AAPL"]])
+def test_valuation_rejects_non_mapping_prices(prices: object) -> None:
+    portfolio = Portfolio(initial_cash=1_000.0)
+
+    with pytest.raises(PortfolioError, match="Prices must be a mapping"):
+        portfolio.total_value(prices)  # type: ignore[arg-type]
+
+
 def test_valuation_rejects_non_text_price_symbols() -> None:
     portfolio = Portfolio(initial_cash=1_000.0)
 
