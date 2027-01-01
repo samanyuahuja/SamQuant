@@ -29,6 +29,14 @@ def test_buy_and_sell_update_cash_positions_and_fees() -> None:
     assert portfolio.trades == (buy, sell)
 
 
+def test_buy_preserves_small_positive_cash_balance() -> None:
+    portfolio = Portfolio(initial_cash=1.0)
+    price = 1.0 - 2**-36
+    portfolio.execute(Order("AAPL", OrderSide.BUY, 1), price, pd.Timestamp("2024-01-02"))
+
+    assert portfolio.cash == 2**-36
+
+
 def test_buy_rejects_insufficient_cash_including_fees() -> None:
     portfolio = Portfolio(initial_cash=100.0, commission_rate=0.01)
 
