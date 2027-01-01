@@ -160,7 +160,7 @@ class Portfolio:
             raise PortfolioError("Position quantity must be finite.")
 
         self._cash -= total_cost
-        if abs(self._cash) <= _FLOAT_TOLERANCE:
+        if self._cash < 0.0:
             self._cash = 0.0
         self._positions[order.symbol] = quantity
 
